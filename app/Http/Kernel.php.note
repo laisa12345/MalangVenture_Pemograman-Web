@@ -1,0 +1,2 @@
+Daftarkan alias middleware pada app/Http/Kernel.php di $middlewareAliases:
+'admin' => \App\Http\Middleware\AdminMiddleware::class,
