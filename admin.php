@@ -1,0 +1,21 @@
+<?php
+session_start(); if(empty($_SESSION['admin_id'])){header('Location: login.php');exit;}
+require_once __DIR__.'/koneksi.php';
+$counts=[];foreach(['users'=>'Pelanggan','tour_packages'=>'Paket Wisata','vehicles'=>'Armada','bookings'=>'Total Pemesanan'] as $t=>$label){$counts[$t]=(int)$koneksi->query("SELECT COUNT(*) n FROM `$t`")->fetch_assoc()['n'];}
+$pending=(int)$koneksi->query("SELECT COUNT(*) n FROM bookings WHERE booking_status='pending'")->fetch_assoc()['n'];
+?>
+<!doctype html><html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Admin MalangVenture</title><link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet"><link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" rel="stylesheet"><link rel="stylesheet" href="css/admin.css"></head><body>
+<div class="app"><aside class="side" id="side"><div class="brand">Malang<span>Venture</span></div><a href="#dash" class="on"><span class="i">dashboard</span>Dashboard</a><a href="#pesanan"><span class="i">receipt_long</span>Riwayat Pemesanan</a><a href="#armada"><span class="i">directions_car</span>Rental Mobil</a><a href="#wisata"><span class="i">terrain</span>Paket Wisata</a><a href="report_bookings.php" target="_blank"><span class="i">picture_as_pdf</span>Cetak Laporan PDF</a><a href="logout.php" class="out"><span class="i">logout</span>Keluar</a></aside><div class="scrim" id="scrim"></div>
+<div class="main"><header class="top"><button class="burger" id="burger"><span class="i">menu</span></button><h1>Dashboard Admin<small><?=htmlspecialchars($_SESSION['admin_name']??'Administrator')?> · <span id="date"></span></small></h1><a class="btn ok" href="report_bookings.php" target="_blank">Cetak Laporan PDF</a></header>
+<section id="dash"><div class="grid stats">
+<div class="card stat"><div class="ico"><span class="i">receipt_long</span></div><div><span>Total Pemesanan</span><b id="sTotal"><?=$counts['bookings']?></b></div></div>
+<div class="card stat"><div class="ico"><span class="i">hourglass_top</span></div><div><span>Menunggu Konfirmasi</span><b id="sPend"><?=$pending?></b></div></div>
+<div class="card stat"><div class="ico"><span class="i">directions_car</span></div><div><span>Total Armada</span><b id="sFleet"><?=$counts['vehicles']?></b></div></div>
+<div class="card stat"><div class="ico"><span class="i">groups</span></div><div><span>Total Pelanggan</span><b id="sUsers"><?=$counts['users']?></b></div></div>
+<div class="card stat"><div class="ico"><span class="i">landscape</span></div><div><span>Paket Wisata</span><b id="sPackages"><?=$counts['tour_packages']?></b></div></div>
+<div class="card stat"><div class="ico"><span class="i">payments</span></div><div><span>Pendapatan Terbayar/Selesai</span><b id="sRev">Rp 0</b></div></div>
+</div></section>
+<section id="pesanan" class="card" style="margin:18px 0"><div class="head"><div><h2>Riwayat Pemesanan</h2><p class="sub">Data berasal dari transaksi pelanggan yang tersimpan di database.</p></div><a class="btn ok" href="report_bookings.php" target="_blank">Cetak PDF</a></div><div class="tw"><table><thead><tr><th>Kode</th><th>Pelanggan</th><th>Layanan</th><th>Tanggal Mulai</th><th>Total</th><th>Status</th><th>Aksi</th></tr></thead><tbody id="bookingRows"><tr><td colspan="7">Memuat data…</td></tr></tbody></table></div></section>
+<section id="armada" class="card" style="margin-bottom:18px"><div class="head"><div><h2>Kelola Rental Mobil</h2><p class="sub">CRUD armada tersimpan pada tabel vehicles.</p></div><button class="btn ok" id="addVehicle">Tambah Armada</button></div><div class="grid fleet" id="vehicleRows"></div></section>
+<section id="wisata" class="card"><div class="head"><div><h2>Kelola Paket Wisata</h2><p class="sub">CRUD paket wisata tersimpan pada tabel tour_packages.</p></div><button class="btn ok" data-a="add" data-e="tours">Tambah Paket</button></div><div class="grid fleet" id="tours"></div></section>
+</div></div><dialog id="dlg"></dialog><div class="toast" id="toast"></div><script src="js/admin.js"></script><script src="js/package-crud.js"></script></body></html>
